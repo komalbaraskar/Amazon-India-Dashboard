@@ -1,9 +1,16 @@
-
 import streamlit as st
 import pandas as pd
 import joblib
+def load_model(model_path):
+    try:
+        if not model_path.exists():
+            return None
 
+        return joblib.load(model_path)
 
+    except Exception as error:
+        st.error(f"Could not load model: {error}")
+        return None
 def show_ml_predictions(df, model_dir):
 
     st.header("Machine Learning Predictions")
@@ -18,23 +25,14 @@ def show_ml_predictions(df, model_dir):
         "Weekly Forecasting",
         "Return Classification"
     ])
-
-    # ---------------------------------
-    # TAB 1: ORDER-LEVEL SALES PREDICTION
-    # ---------------------------------
-
     with tab1:
-
         st.subheader("Order-level Sales Estimation")
-
-        model_path = model_dir / "random_forest_sales.pkl"
-
-        if not model_path.exists():
-            st.warning("Sales model file not found.")
+        model = load_model(
+            model_dir / "random_forest_sales.pkl"
+        )
+        if model is None:
+            st.warning("Sales model file not found or could not be loaded.")
         else:
-
-            model = joblib.load(model_path)
-
             category = st.selectbox(
                 "Category",
                 sorted(df["Category"].dropna().unique())
@@ -115,27 +113,31 @@ def show_ml_predictions(df, model_dir):
                     "Ship_State": state
                 }])
 
-                prediction = model.predict(input_data)[0]
+                try:
+                    prediction = model.predict(input_data)[0]
 
-                st.success(
-                    f"Estimated Order Sales: ₹{prediction:,.2f}"
-                )
+                    st.success(
+                        f"Estimated Order Sales: ₹{prediction:,.2f}"
+                    )
 
-    # ---------------------------------
-    # TAB 2: WEEKLY SALES FORECASTING
-    # ---------------------------------
-
+                except Exception as error:
+                    st.error(f"Prediction failed: {error}")
     with tab2:
-
         st.subheader("Weekly Sales Forecasting")
+        st.warning(
+            "Experimental model: current test R² is negative. "
+            "Forecasts are not reliable and should not be used "
+            "for business decisions."
+        )
 
-        model_path = model_dir / "weekly_sales_model.pkl"
+        model = load_model(
+            model_dir / "weekly_sales_model.pkl"
+        )
 
-        if not model_path.exists():
-            st.warning("Weekly sales model file not found.")
+        if model is None:
+            st.warning("Weekly sales model file not found or could not be loaded.")
+
         else:
-
-            model = joblib.load(model_path)
 
             week = st.number_input(
                 "Week Number",
@@ -188,34 +190,38 @@ def show_ml_predictions(df, model_dir):
                     "Lag_4": lag_4
                 }])
 
-                prediction = model.predict(input_data)[0]
+                try:
+                    prediction = model.predict(input_data)[0]
 
-                st.success(
-                    f"Estimated Weekly Sales: ₹{prediction:,.2f}"
-                )
+                    st.info(
+                        f"Experimental Weekly Estimate: ₹{prediction:,.2f}"
+                    )
 
-    # ---------------------------------
-    # TAB 3: RETURN CLASSIFICATION
-    # ---------------------------------
-
+                except Exception as error:
+                    st.error(f"Prediction failed: {error}")
     with tab3:
 
         st.subheader("Experimental Return Classification")
 
         st.info(
-            "This experimental model classifies completed orders as "
-            "Returned or Delivered using the supplied dataset. "
-            "It is intended for exploratory analysis and has not been "
-            "validated for predicting returns before delivery."
+            "This model classifies completed orders as Returned "
+            "or Delivered using the supplied dataset. It has not "
+            "been validated for predicting returns before delivery."
         )
 
-        model_path = model_dir / "random_forest_return_model.pkl"
+        st.warning(
+            "The current Random Forest model has zero recall "
+            "for returned orders. Its predictions are not reliable."
+        )
 
-        if not model_path.exists():
-            st.warning("Return model file not found.")
+        model = load_model(
+            model_dir / "random_forest_return_model.pkl"
+        )
+
+        if model is None:
+            st.warning("Return model file not found or could not be loaded.")
+
         else:
-
-            model = joblib.load(model_path)
 
             category = st.selectbox(
                 "Return Category",
@@ -282,9 +288,13 @@ def show_ml_predictions(df, model_dir):
                     "Ship_State": state
                 }])
 
-                prediction = model.predict(input_data)[0]
+                try:
+                    prediction = model.predict(input_data)[0]
 
-                if prediction == 1:
-                    st.warning("Model classification: Returned")
-                else:
-                    st.success("Model classification: Not Returned")
+                    if prediction == 1:
+                        st.warning("Model classification: Returned")
+                    else:
+                        st.success("Model classification: Delivered")
+
+                except Exception as error:
+                    st.error(f"Classification failed: {error}")
