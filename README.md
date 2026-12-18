@@ -264,16 +264,8 @@ streamlit run app.py
 
 The dashboard opens in your browser. Use the sidebar to navigate between the five pages.
 
-## 11. Dashboard Preview
 
-The final submission should include:
-
-- `screenshots/dashboard.png` – a clear, full-page screenshot of the completed dashboard.
-- `screenshots/dashboard.pdf` – a PDF export of the dashboard.
-
-These should be added after capturing and exporting the finished dashboard.
-
-## 12. Limitations
+## 11. Limitations
 
 - The dataset is a supplied sample whose provenance has not been independently verified.
 - Findings describe only the supplied records and should not be generalized to Amazon's actual business.
