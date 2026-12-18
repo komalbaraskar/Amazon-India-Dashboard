@@ -1,4 +1,4 @@
-# Amazon India AI Sales & Profit Dashboard
+# Amazon India Sales & Profit Dashboard
 
 An interactive sales analytics and machine learning dashboard built using **Python, Streamlit, Pandas, Plotly and Scikit-learn**.
 
